@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <!-- user-scalable=no evita que el pinch-zoom del navegador pelee con la camara -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#05070f">
+  <title>Explorando el Sistema Solar — Realidad Aumentada</title>
+
+  <!--
+    VERSIONES FIJAS. Nada de raw.githack.com sobre la rama master:
+    eso es cargar codigo sin version desde un proxy, y se te rompe solo
+    el dia que alguien mergea algo. A-Frame 1.6.0 es la version que usan
+    los ejemplos oficiales de AR.js 3.4.x.
+  -->
+  <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@ar-js-org/ar.js@3.4.8/aframe/build/aframe-ar.js"></script>
+
+  <link rel="stylesheet" href="css/ui.css">
+
+  <!--
+    Modulos: se ejecutan diferidos, antes de DOMContentLoaded. A-Frame no
+    inicializa ninguna entidad hasta document.readyState === "complete",
+    asi que los componentes quedan registrados a tiempo. Verificado en el
+    connectedCallback de a-node en A-Frame 1.6.0.
+  -->
+  <script type="module" src="js/skin.js"></script>
+  <script type="module" src="js/scene.js"></script>
+  <script type="module" src="js/overlay.js"></script>
+</head>
+
+<body>
+
+  <a-scene
+    embedded
+    vr-mode-ui="enabled: false"
+    device-orientation-permission-ui="enabled: false"
+    loading-screen="enabled: false"
+    renderer="antialias: true; alpha: true; colorManagement: true; logarithmicDepthBuffer: true; precision: mediump"
+    arjs="
+      sourceType: webcam;
+      debugUIEnabled: false;
+      detectionMode: mono;
+      patternRatio: 0.5;
+      trackingMethod: best;
+      maxDetectionRate: 60;
+      sourceWidth: 1280;  sourceHeight: 960;
+      displayWidth: 1280; displayHeight: 960;">
+
+    <!-- Luces propias: las de fabrica dejan los planetas planos y sin volumen. -->
+    <a-entity light="type: ambient; color: #b9c8ff; intensity: 0.85"></a-entity>
+    <a-entity light="type: directional; color: #fff6e6; intensity: 1.5; castShadow: false" position="1.5 2.5 1.5"></a-entity>
+
+    <!--
+      smooth-count / smooth-tolerance / smooth-threshold van en KEBAB-CASE.
+      Medio internet los escribe camelCase (smoothCount) y AR.js los ignora
+      en silencio: por eso a todo el mundo le tiembla el modelo. Verificado
+      en el mapping del primitivo a-marker de AR.js 3.4.8.
+    -->
+    <a-marker id="portada"
+      type="pattern" url="assets/markers/portada.patt"
+      smooth="true" smooth-count="10" smooth-tolerance="0.01" smooth-threshold="5">
+      <a-entity mini-sistema position="0 0.32 0"></a-entity>
+    </a-marker>
+
+    <a-marker id="sol"
+      type="pattern" url="assets/markers/sol.patt"
+      smooth="true" smooth-count="10" smooth-tolerance="0.01" smooth-threshold="5">
+      <a-entity estrella="radio: 0.45" position="0 0.62 0"></a-entity>
+    </a-marker>
+
+    <a-marker id="rocosos"
+      type="pattern" url="assets/markers/rocosos.patt"
+      smooth="true" smooth-count="10" smooth-tolerance="0.01" smooth-threshold="5">
+      <a-entity fila-planetas="grupo: rocosos"></a-entity>
+    </a-marker>
+
+    <a-marker id="gaseosos"
+      type="pattern" url="assets/markers/gaseosos.patt"
+      smooth="true" smooth-count="10" smooth-tolerance="0.01" smooth-threshold="5">
+      <a-entity fila-planetas="grupo: gaseosos"></a-entity>
+    </a-marker>
+
+    <a-marker id="curiosidades"
+      type="pattern" url="assets/markers/curiosidades.patt"
+      smooth="true" smooth-count="10" smooth-tolerance="0.01" smooth-threshold="5">
+      <a-entity asteroide position="0 0.4 0"></a-entity>
+    </a-marker>
+
+    <a-entity camera></a-entity>
+  </a-scene>
+
+  <!--
+    TODO EL TEXTO VIVE ACA, EN EL DOM. No adentro de la escena.
+    Por eso es nitido, es grande, esta siempre en el mismo lugar
+    y no se deforma cuando inclinas el marcador.
+  -->
+  <div id="cargando" data-visible="si">Encendiendo la cámara…</div>
+  <div id="pista" data-visible="no">Apuntá la cámara a un marcador</div>
+
+  <section id="hud" data-visible="no" hidden aria-live="polite">
+    <p class="hud__kicker"></p>
+    <h1 class="hud__titulo"></h1>
+    <p class="hud__texto"></p>
+    <ul class="hud__chips"></ul>
+  </section>
+
+</body>
+</html>

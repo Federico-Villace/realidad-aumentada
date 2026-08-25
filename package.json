@@ -1,0 +1,12 @@
+{
+  "name": "explorando-el-sistema-solar",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Libro de realidad aumentada del sistema solar (A-Frame + AR.js)",
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "dev": "python3 -m http.server 8080 --bind 127.0.0.1",
+    "celu": "./scripts/celu.sh"
+  }
+}
